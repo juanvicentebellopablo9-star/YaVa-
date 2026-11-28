@@ -23,9 +23,16 @@ data class CloudOrder(
     val clientPhone: String = "",
     val originAddress: String = "",
     val destinationAddress: String = "",
+    val originState: String = "",
+    val destState: String = "",
+    val originLat: Double = 0.0,
+    val originLng: Double = 0.0,
+    val destLat: Double = 0.0,
+    val destLng: Double = 0.0,
     val distanceKm: Double = 0.0,
     val priceMxn: Double = 0.0,
     val packageType: String = "Paquete Estándar",
+    val serviceTier: String = "LOCAL", // LOCAL, INTERCITY, NATIONAL
     val status: String = "Creado", // Creado, Esperando conductor, Aceptado, En camino, Entregado, Cancelado
     val progressPercent: Int = 15,
     val statusDescription: String = "Pedido registrado y confirmado en la nube",
@@ -37,8 +44,8 @@ data class CloudOrder(
     val driverName: String? = null,
     val driverPhone: String? = null,
     val driverVehicle: String? = null,
-    val driverLat: Double? = 20.9674,
-    val driverLng: Double? = -89.6237,
+    val driverLat: Double? = 19.4326,
+    val driverLng: Double? = -99.1332,
     val deliveryPhotoUri: String? = null,
     val deliveryQrCode: String? = null,
     val deliveryPin: String? = null,
@@ -87,13 +94,19 @@ object FirestoreService {
     fun initialize(context: Context) {
         try {
             if (FirebaseApp.getApps(context).isEmpty()) {
+                // Read from BuildConfig (populated by Secrets Gradle Plugin from .env / .env.example).
+                // Falls back to sandbox values if not configured.
+                val projectId = com.example.BuildConfig.FIREBASE_PROJECT_ID
+                val apiKey = com.example.BuildConfig.FIREBASE_API_KEY
+                val appId = com.example.BuildConfig.FIREBASE_APP_ID
+
                 val options = FirebaseOptions.Builder()
-                    .setApplicationId("com.aistudio.yava.logistics")
-                    .setProjectId("yava-logistics")
-                    .setApiKey("AIzaSyLocalSandboxDevKey987654321")
+                    .setApplicationId(appId)
+                    .setProjectId(projectId)
+                    .setApiKey(apiKey)
                     .build()
                 FirebaseApp.initializeApp(context, options)
-                Log.d(TAG, "FirebaseApp programmatically initialized for Firestore")
+                Log.d(TAG, "FirebaseApp initialized for project: $projectId")
             }
         } catch (e: Exception) {
             Log.w(TAG, "Firebase programmatic initialization note: ${e.message}")

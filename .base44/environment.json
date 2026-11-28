@@ -1,0 +1,55 @@
+{
+  "previewPort": 3000,
+  "healthPath": "/",
+  "startCommand": "docker compose -f docker-compose.base44.yml up -d",
+  "secrets": [
+    {
+      "name": "GEMINI_API_KEY",
+      "description": "Gemini AI API key for the AI assistant. Get it from Google AI Studio (aistudio.google.com). Required for Gemini AI chat functionality.",
+      "requiredAtBoot": false,
+      "generatedForDevelopment": true
+    },
+    {
+      "name": "MAPS_API_KEY",
+      "description": "Google Maps API key for Maps SDK and Maps Compose. Get it from Google Cloud Console (console.cloud.google.com) under APIs & Services > Credentials. Required for Google Maps integration.",
+      "requiredAtBoot": false,
+      "generatedForDevelopment": true
+    },
+    {
+      "name": "FIREBASE_PROJECT_ID",
+      "description": "Firebase project ID. Get it from console.firebase.google.com > Project Settings > General.",
+      "requiredAtBoot": false,
+      "generatedForDevelopment": false
+    },
+    {
+      "name": "FIREBASE_API_KEY",
+      "description": "Firebase Web API key. Get it from console.firebase.google.com > Project Settings > General > Web API Key.",
+      "requiredAtBoot": false,
+      "generatedForDevelopment": false
+    },
+    {
+      "name": "FIREBASE_APP_ID",
+      "description": "Firebase Android App ID. Get it from console.firebase.google.com > Project Settings > General > Your apps > App ID.",
+      "requiredAtBoot": false,
+      "generatedForDevelopment": false
+    },
+    {
+      "name": "SLACK_WEBHOOK_URL",
+      "description": "Slack Incoming Webhook URL for operations team alerts on order status changes. Get it from Slack > Apps > Incoming Webhooks (your-workspace.slack.com/services/new/incoming-webhook). Create a webhook for the #operaciones channel.",
+      "requiredAtBoot": false,
+      "generatedForDevelopment": true
+    },
+    {
+      "name": "STORE_PASSWORD",
+      "description": "Password for the release keystore (my-upload-key.jks). Used to sign the APK for production distribution. Replace with your own keystore password for real production releases.",
+      "requiredAtBoot": false,
+      "generatedForDevelopment": true
+    },
+    {
+      "name": "KEY_PASSWORD",
+      "description": "Password for the release key (alias 'upload') inside the keystore. Used to sign the APK for production distribution. Replace with your own key password for real production releases.",
+      "requiredAtBoot": false,
+      "generatedForDevelopment": true
+    }
+  ]
+}

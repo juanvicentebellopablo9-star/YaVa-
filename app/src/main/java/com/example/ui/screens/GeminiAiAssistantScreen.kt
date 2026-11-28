@@ -57,6 +57,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -83,6 +85,7 @@ import com.example.ai.FirestoreService
 import com.example.ai.GeminiAiClient
 import com.example.ai.GeminiContent
 import com.example.ai.GeminiPart
+import com.example.ai.GeminiSystemPrompts
 import com.example.ui.theme.YaVaYellowPrimary
 import com.example.ui.viewmodel.YaVaViewModel
 import kotlinx.coroutines.launch
@@ -104,7 +107,7 @@ enum class GeminiFeatureMode(
         "Google Maps Grounding",
         "gemini-3.5-flash",
         Icons.Default.Map,
-        "Validación de ubicaciones y negocios en Mérida (Google Maps Tool)"
+        "Validación de ubicaciones y negocios a nivel nacional (Google Maps Tool)"
     ),
     SEARCH_GROUNDING(
         "Google Search Grounding",
@@ -160,7 +163,7 @@ fun GeminiAiAssistantScreen(
             ChatBubble(
                 id = "1",
                 sender = "gemini",
-                text = "¡Hola $userName! Soy tu asistente de inteligencia artificial YaVa! Logistics en Mérida, Yucatán. Puedo asistirte con cotizaciones dinámicas transparentes (15% comisión de plataforma), búsqueda con mapas, optimización de rutas y transcripción de voz.",
+                text = "¡Hola $userName! Soy tu asistente de inteligencia artificial YaVa! Logistics con cobertura nacional 🇲🇽. Puedo asistirte con cotizaciones dinámicas transparentes (15% comisión de plataforma), búsqueda con mapas, optimización de rutas y transcripción de voz.",
                 modelTag = "gemini-2.5-flash",
                 timestamp = "Ahora"
             )
@@ -183,7 +186,7 @@ fun GeminiAiAssistantScreen(
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Habla tu dirección o consulta para YaVa! Mérida...")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Habla tu dirección o consulta para YaVa! Nacional...")
         }
         try {
             speechLauncher.launch(intent)
@@ -217,14 +220,7 @@ fun GeminiAiAssistantScreen(
                 )
             }
 
-            val systemInstruction = """
-                Eres el asistente oficial de YaVa! Logistics, la empresa de envíos y paquetería local en Mérida, Yucatán, México.
-                - Sistema de Tarifa Dinámica Modular YaVa!: Base ($22 MXN) + Distancia ($6.50/km) + Tiempo Tráfico ($1.20/min) + Recargos de peso/clima. Tarifa mínima: $35 MXN.
-                - Comisión de plataforma: 15% para YaVa!, 85% ganancia neta para el socio repartidor.
-                - Base de operaciones: Mérida, Yucatán (Altabrisa, Centro, Montejo, Francisco de Montejo, Ciudad Caucel, Las Américas, Kanasín, etc.).
-                - Modalidad de pagos: Efectivo, Terminal con tarjeta, Transferencia SPEI (CLABE MercadoPago 722969010374423450 a nombre del Director Vicente Bello).
-                - Sé servicial, rápido, cortés y muy exacto con direcciones yucatecas.
-            """.trimIndent()
+            val systemInstruction = GeminiSystemPrompts.nationalAssistantPrompt
 
             val isMaps = selectedMode == GeminiFeatureMode.MAPS_GROUNDING
             val isSearch = selectedMode == GeminiFeatureMode.SEARCH_GROUNDING
@@ -303,7 +299,7 @@ fun GeminiAiAssistantScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Mérida Grounding • Voz • Modelos 2026",
+                                text = "Cobertura Nacional • Voz • Modelos 2026",
                                 fontSize = 10.sp,
                                 color = YaVaYellowPrimary,
                                 fontWeight = FontWeight.Bold
@@ -407,6 +403,36 @@ fun GeminiAiAssistantScreen(
             }
         }
 
+        // Quick Suggestion Chips (tarifas y cobertura)
+        if (messages.size <= 1) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = "💡 Sugerencias de tarifa y cobertura:",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                GeminiSystemPrompts.fareAndCoverageSuggestions.take(4).forEach { suggestion ->
+                    SuggestionChip(
+                        onClick = {
+                            inputText = suggestion
+                            sendMessage()
+                        },
+                        label = { Text(suggestion, fontSize = 10.sp) },
+                        colors = SuggestionChipDefaults.suggestionChipColors(
+                            containerColor = YaVaYellowPrimary.copy(alpha = 0.12f),
+                            labelColor = MaterialTheme.colorScheme.onSurface
+                        )
+                    )
+                }
+            }
+        }
+
         // Message Thread List
         LazyColumn(
             state = listState,
@@ -472,7 +498,7 @@ fun GeminiAiAssistantScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Gemini está analizando tu solicitud en Mérida...",
+                            text = "Gemini está analizando tu solicitud nacional...",
                             fontSize = 11.sp,
                             color = Color.Gray
                         )

@@ -159,7 +159,7 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                                 fullName = displayName,
                                 phone = user?.phoneNumber ?: "9990000000",
                                 vehicle = "Motocicleta YaVa! 150cc",
-                                zone = "Mérida Centro y Periférico",
+                                zone = "Cobertura Nacional",
                                 email = userEmail,
                                 licensePlate = "YAV-2026"
                             )
@@ -198,7 +198,7 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                         fullName = email.substringBefore("@").replaceFirstChar { it.uppercase() },
                         phone = "9990000000",
                         vehicle = "Motocicleta YaVa! 150cc",
-                        zone = "Mérida Centro y Periférico",
+                        zone = "Cobertura Nacional",
                         email = email.trim(),
                         licensePlate = "YAV-2026"
                     )
@@ -245,7 +245,7 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                                         fullName = name,
                                         phone = user.phoneNumber ?: "9990000000",
                                         vehicle = "Motocicleta YaVa! 150cc",
-                                        zone = "Mérida y Periférico",
+                                        zone = "Cobertura Nacional",
                                         email = email,
                                         licensePlate = "YAV-2026"
                                     )
@@ -283,7 +283,7 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                         fullName = dummyName,
                         phone = "9991234567",
                         vehicle = "Motocicleta YaVa! 150cc",
-                        zone = "Mérida Centro",
+                        zone = "Cobertura Nacional",
                         email = dummyEmail,
                         licensePlate = "YAV-2026"
                     )
@@ -299,7 +299,7 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
      * Quick Demo Senders and Drivers Access (for instant previewing & testing)
      */
     fun loginAsQuickSender() {
-        saveUserAuthSession("remitente.demo@yava.app", "Remitente Premium Mérida", UserRole.CLIENTE)
+        saveUserAuthSession("remitente.demo@yava.app", "Remitente Premium Nacional", UserRole.CLIENTE)
         _actionMessage.value = "Sesión activa como Remitente / Cliente"
     }
 
@@ -309,7 +309,7 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                 fullName = "Carlos Pech (Socio Conductor)",
                 phone = "9991234567",
                 vehicle = "Italika FT150 / 2024",
-                zone = "Mérida y Periférico",
+                zone = "Cobertura Nacional",
                 email = "conductor.demo@yava.app",
                 licensePlate = "YAV-9921"
             )
@@ -371,7 +371,7 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                                 fullName = name.trim(),
                                 phone = phone.trim(),
                                 vehicle = vehicle,
-                                zone = "Toda la Ciudad",
+                                zone = "Cobertura Nacional",
                                 email = email.trim(),
                                 licensePlate = licensePlate
                             )
@@ -399,7 +399,7 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                         fullName = name.trim(),
                         phone = phone.trim(),
                         vehicle = vehicle,
-                        zone = "Toda la Ciudad",
+                        zone = "Cobertura Nacional",
                         email = email.trim(),
                         licensePlate = licensePlate
                     )
@@ -465,9 +465,16 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                         clientPhone = o.clientPhone,
                         originAddress = o.originAddress,
                         destinationAddress = o.destinationAddress,
+                        originState = o.originState,
+                        destState = o.destState,
+                        originLat = o.originLat,
+                        originLng = o.originLng,
+                        destLat = o.destLat,
+                        destLng = o.destLng,
                         distanceKm = o.distanceKm,
                         priceMxn = o.priceMxn,
                         packageType = o.packageType,
+                        serviceTier = o.serviceTier,
                         status = o.status,
                         progressPercent = when (o.status) {
                             "Entregado" -> 100
@@ -694,10 +701,12 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
         clientEmail: String = "",
         termsAccepted: Boolean = true,
         privacyAccepted: Boolean = true,
-        originLat: Double = 20.9674,
-        originLng: Double = -89.6237,
-        destLat: Double = 21.0188,
-        destLng: Double = -89.5840
+        originState: String = "",
+        destState: String = "",
+        originLat: Double = 0.0,
+        originLng: Double = 0.0,
+        destLat: Double = 0.0,
+        destLng: Double = 0.0
     ) {
         if (clientName.isBlank() || clientPhone.isBlank() || originAddress.isBlank() || destinationAddress.isBlank()) {
             _actionMessage.value = "Por favor completa los datos del remitente y las direcciones."
@@ -717,6 +726,8 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                     notes = notes.trim(),
                     payer = payer,
                     paymentMethod = paymentMethod,
+                    originState = originState,
+                    destState = destState,
                     originLat = originLat,
                     originLng = originLng,
                     destLat = destLat,
@@ -733,9 +744,16 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                     clientPhone = created.clientPhone,
                     originAddress = created.originAddress,
                     destinationAddress = created.destinationAddress,
+                    originState = created.originState,
+                    destState = created.destState,
+                    originLat = created.originLat,
+                    originLng = created.originLng,
+                    destLat = created.destLat,
+                    destLng = created.destLng,
                     distanceKm = created.distanceKm,
                     priceMxn = created.priceMxn,
                     packageType = created.packageType,
+                    serviceTier = created.serviceTier,
                     status = created.status,
                     progressPercent = 15,
                     statusDescription = "Solicitud confirmada en Firestore, esperando socio",
@@ -765,6 +783,18 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                     "Tu código de rastreo es ${created.trackingCode}. $paymentInfoMsg"
                 )
 
+                // Alert operations team via Slack
+                com.example.ai.SlackNotificationService.notifyOrderStatusChange(
+                    trackingCode = created.trackingCode,
+                    status = created.status,
+                    clientName = created.clientName,
+                    originState = created.originState,
+                    destState = created.destState,
+                    priceMxn = created.priceMxn,
+                    serviceTier = created.serviceTier,
+                    extraInfo = paymentInfoMsg
+                )
+
                 if (termsAccepted && privacyAccepted) {
                     recordLegalConsent(
                         userName = clientName.trim(),
@@ -788,6 +818,19 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                 "¡Pago SPEI Verificado! 🏦",
                 "El pago del pedido #${orderId} fue aprobado por el Director."
             )
+            val paidOrder = repository.getOrderById(orderId)
+            if (paidOrder != null) {
+                com.example.ai.SlackNotificationService.notifyOrderStatusChange(
+                    trackingCode = paidOrder.trackingCode,
+                    status = "Pago Verificado (Director)",
+                    clientName = paidOrder.clientName,
+                    originState = paidOrder.originState,
+                    destState = paidOrder.destState,
+                    priceMxn = paidOrder.priceMxn,
+                    serviceTier = paidOrder.serviceTier,
+                    extraInfo = "Pago SPEI aprobado por Director"
+                )
+            }
         }
     }
 
@@ -800,6 +843,19 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                 "¡Pago Confirmado por Repartidor! 🛵",
                 "El cobro del servicio #${orderId} fue registrado correctamente."
             )
+            val paidOrder = repository.getOrderById(orderId)
+            if (paidOrder != null) {
+                com.example.ai.SlackNotificationService.notifyOrderStatusChange(
+                    trackingCode = paidOrder.trackingCode,
+                    status = "Pago Confirmado (Conductor)",
+                    clientName = paidOrder.clientName,
+                    originState = paidOrder.originState,
+                    destState = paidOrder.destState,
+                    priceMxn = paidOrder.priceMxn,
+                    serviceTier = paidOrder.serviceTier,
+                    extraInfo = "Cobro confirmado por Socio Repartidor"
+                )
+            }
         }
     }
 
@@ -865,8 +921,8 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                     progressPercent = 50,
                     statusDescription = "Socio ${driver.fullName} asignado y en ruta hacia el origen",
                     driverName = driver.fullName,
-                    driverLat = 20.9680,
-                    driverLng = -89.6240,
+                    driverLat = updated.driverLat,
+                    driverLng = updated.driverLng,
                     estimatedArrivalMinutes = updated.estimatedTimeMinutes
                 )
             }
@@ -875,6 +931,16 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                 getApplication(),
                 "Conductor Asignado 🛵",
                 "${driver.fullName} ha aceptado tu pedido #${orderId} y va en camino a recolección."
+            )
+            com.example.ai.SlackNotificationService.notifyOrderStatusChange(
+                trackingCode = updated?.trackingCode ?: "",
+                status = "Aceptado",
+                clientName = updated?.clientName ?: "",
+                originState = updated?.originState ?: "",
+                destState = updated?.destState ?: "",
+                priceMxn = updated?.priceMxn ?: 0.0,
+                serviceTier = updated?.serviceTier ?: "LOCAL",
+                extraInfo = "Conductor: ${driver.fullName}"
             )
         }
     }
@@ -916,6 +982,15 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                 "Actualización de Envío #${orderId}",
                 "El estado de tu paquete cambió a: $nextStatus."
             )
+            com.example.ai.SlackNotificationService.notifyOrderStatusChange(
+                trackingCode = updated?.trackingCode ?: "",
+                status = nextStatus,
+                clientName = updated?.clientName ?: "",
+                originState = updated?.originState ?: "",
+                destState = updated?.destState ?: "",
+                priceMxn = updated?.priceMxn ?: 0.0,
+                serviceTier = updated?.serviceTier ?: "LOCAL"
+            )
         }
     }
 
@@ -936,6 +1011,16 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
                 getApplication(),
                 "¡Pedido Entregado Con Éxito! 🎉",
                 "El envío #${orderId} ha sido entregado. Puedes descargar tu recibo PDF en la app."
+            )
+            com.example.ai.SlackNotificationService.notifyOrderStatusChange(
+                trackingCode = updated?.trackingCode ?: "",
+                status = "Entregado",
+                clientName = updated?.clientName ?: "",
+                originState = updated?.originState ?: "",
+                destState = updated?.destState ?: "",
+                priceMxn = updated?.priceMxn ?: 0.0,
+                serviceTier = updated?.serviceTier ?: "LOCAL",
+                extraInfo = "Evidencia de entrega confirmada con QR"
             )
         }
     }
@@ -988,7 +1073,7 @@ class YaVaViewModel(application: Application) : AndroidViewModel(application) {
 
         val (nextStatus, nextProgress, desc) = when (order.status) {
             "Creado", "Esperando conductor" -> Triple("Aceptado", 50, "Socio Carlos Mendoza asignado en ruta de recolección")
-            "Aceptado" -> Triple("En camino", 75, "Paquete recolectado, socio en ruta al destino en Mérida")
+            "Aceptado" -> Triple("En camino", 75, "Paquete recolectado, socio en ruta al destino")
             "En camino" -> Triple("Entregado", 100, "¡Paquete entregado y verificado en tiempo real con evidencia!")
             else -> Triple("En camino", 75, "Ruta en curso recalculada vía Firestore")
         }
